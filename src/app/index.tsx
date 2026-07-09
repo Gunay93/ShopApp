@@ -1,98 +1,175 @@
-import * as Device from 'expo-device';
-import { Platform, StyleSheet } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
-
-import { AnimatedIcon } from '@/components/animated-icon';
-import { HintRow } from '@/components/hint-row';
-import { ThemedText } from '@/components/themed-text';
-import { ThemedView } from '@/components/themed-view';
-import { WebBadge } from '@/components/web-badge';
-import { BottomTabInset, MaxContentWidth, Spacing } from '@/constants/theme';
-
-function getDevMenuHint() {
-  if (Platform.OS === 'web') {
-    return <ThemedText type="small">use browser devtools</ThemedText>;
-  }
-  if (Device.isDevice) {
-    return (
-      <ThemedText type="small">
-        shake device or press <ThemedText type="code">m</ThemedText> in terminal
-      </ThemedText>
-    );
-  }
-  const shortcut = Platform.OS === 'android' ? 'cmd+m (or ctrl+m)' : 'cmd+d';
-  return (
-    <ThemedText type="small">
-      press <ThemedText type="code">{shortcut}</ThemedText>
-    </ThemedText>
-  );
-}
+import EmptyState from "@/components/empty";
+import ProductCard from "@/components/product-card";
+import ProductCardSkeleton from "@/components/skeletons/product-card-skeleton";
+import { useProducts } from "@/hooks/useProducts";
+import { router } from "expo-router";
+import { useState } from "react";
+import {
+  FlatList,
+  StyleSheet,
+  Text,
+  TextInput,
+  View,
+} from "react-native";
 
 export default function HomeScreen() {
+  const [search, setSearch] = useState("");
+  const [isLoadingMore, setIsLoadingMore] = useState(false);
+
+  const {
+    data: products = [],
+    isLoading,
+    isError,
+    refetch,
+  } = useProducts();
+  const [page, setPage] = useState(1);
+
+  const filteredProducts = products.filter((product) =>
+    product.title
+      .toLowerCase()
+      .includes(search.toLowerCase())
+  );
+  const visibleProducts = filteredProducts.slice(
+    0,
+    page * 6
+  );
+  const loadMore = () => {
+    if (visibleProducts.length >= filteredProducts.length) {
+      return;
+    }
+
+    setIsLoadingMore(true);
+
+    setTimeout(() => {
+      setPage((prev) => prev + 1);
+      setIsLoadingMore(false);
+    }, 800);
+  };
+  if (isLoading) {
+    return (
+      <FlatList
+        data={Array.from({ length: 6 })}
+        keyExtractor={(_, index) => index.toString()}
+        renderItem={() => (
+          <ProductCardSkeleton />
+        )}
+        contentContainerStyle={{
+          padding: 16,
+        }}
+      />
+    );
+  }
+
+
+  if (isError) {
+    return (
+      <EmptyState
+        animation={require("@/assets/animations/error.json")}
+        title="Xəta baş verdi"
+        subtitle="Məhsulları əldə etmək mümkün olmadı. Zəhmət olmasa bir az sonra yenidən cəhd edin."
+        buttonText="Yenidən cəhd et"
+        onPress={refetch}
+      />
+    );
+  }
   return (
-    <ThemedView style={styles.container}>
-      <SafeAreaView style={styles.safeArea}>
-        <ThemedView style={styles.heroSection}>
-          <AnimatedIcon />
-          <ThemedText type="title" style={styles.title}>
-            Welcome to&nbsp;Expo
-          </ThemedText>
-        </ThemedView>
+    <View style={styles.container}>
+      <View style={styles.header}>
+        <Text style={styles.title}>
+          Mağaza
+        </Text>
 
-        <ThemedText type="code" style={styles.code}>
-          get started
-        </ThemedText>
-
-        <ThemedView type="backgroundElement" style={styles.stepContainer}>
-          <HintRow
-            title="Try editing"
-            hint={<ThemedText type="code">src/app/index.tsx</ThemedText>}
+        <Text style={styles.subtitle}>
+          Favorit məhsulunuzu tapın
+        </Text>
+      </View>
+      <TextInput
+        placeholder="Məhsul axtar..."
+        value={search}
+        onChangeText={(text) => {
+          setSearch(text);
+          setPage(1);
+        }}
+        style={styles.search}
+      />
+      <FlatList
+        data={visibleProducts}
+        keyExtractor={(item) =>
+          item.id.toString()
+        }
+        showsVerticalScrollIndicator={false}
+        ItemSeparatorComponent={() => (
+          <View style={{ height: 14 }} />
+        )}
+        ListEmptyComponent={
+          <EmptyState
+            animation={require("@/assets/animations/empty-product.json")}
+            title="Məhsul tapılmadı"
+            subtitle="Axtardığınız məhsul mövcud deyil"
+            buttonText="Axtarışı təmizlə"
+            onPress={() => setSearch("")}
           />
-          <HintRow title="Dev tools" hint={getDevMenuHint()} />
-          <HintRow
-            title="Fresh start"
-            hint={<ThemedText type="code">npm run reset-project</ThemedText>}
-          />
-        </ThemedView>
+        }
 
-        {Platform.OS === 'web' && <WebBadge />}
-      </SafeAreaView>
-    </ThemedView>
+        renderItem={({ item }) => (
+          <ProductCard
+            product={item}
+            onPress={() =>
+              router.push({
+                pathname: "/product/[id]",
+                params: {
+                  id: item.id,
+                },
+              })
+            }
+          />
+        )}
+        onEndReached={loadMore}
+
+        onEndReachedThreshold={0.5}
+        ListFooterComponent={
+          isLoadingMore ? (
+            <>
+              <ProductCardSkeleton />
+              <ProductCardSkeleton />
+            </>
+          ) : null
+        }
+      />
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    justifyContent: 'center',
-    flexDirection: 'row',
+    backgroundColor: "#F5F7FA",
+    paddingHorizontal: 16,
+    paddingTop: 16,
   },
-  safeArea: {
-    flex: 1,
-    paddingHorizontal: Spacing.four,
-    alignItems: 'center',
-    gap: Spacing.three,
-    paddingBottom: BottomTabInset + Spacing.three,
-    maxWidth: MaxContentWidth,
+
+  header: {
+    marginBottom: 20,
   },
-  heroSection: {
-    alignItems: 'center',
-    justifyContent: 'center',
-    flex: 1,
-    paddingHorizontal: Spacing.four,
-    gap: Spacing.four,
-  },
+
   title: {
-    textAlign: 'center',
+    fontSize: 32,
+    fontWeight: "700",
+    color: "#111827",
   },
-  code: {
-    textTransform: 'uppercase',
+
+  subtitle: {
+    marginTop: 4,
+    fontSize: 14,
+    color: "#6B7280",
   },
-  stepContainer: {
-    gap: Spacing.three,
-    alignSelf: 'stretch',
-    paddingHorizontal: Spacing.three,
-    paddingVertical: Spacing.four,
-    borderRadius: Spacing.four,
-  },
+  search: {
+    backgroundColor: "#fff",
+    borderRadius: 14,
+    paddingHorizontal: 16,
+    height: 48,
+    marginBottom: 16,
+
+    fontSize: 15,
+  }
 });
