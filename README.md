@@ -1,56 +1,171 @@
-# Welcome to your Expo app 👋
+# 🛒 ShopApp - React Native E-Commerce App
 
-This is an [Expo](https://expo.dev) project created with [`create-expo-app`](https://www.npmjs.com/package/create-expo-app).
+A modern mobile shopping application built with **React Native + Expo**.
+The app includes product browsing, search, favorites, cart management, order tracking and API integration.
 
-## Get started
+## 📱 Features
 
-1. Install dependencies
+### 🛍 Products
 
-   ```bash
-   npm install
-   ```
+* Fetch products from REST API
+* Product listing
+* Product detail page
+* Product search
+* Loading skeleton UI
+* Error handling
+* Empty states
 
-2. Start the app
+### ❤️ Favorites
 
-   ```bash
-   npx expo start
-   ```
+* Add/remove products from favorites
+* Favorite state management with Zustand
 
-In the output, you'll find options to open the app in a
+### 🛒 Cart
 
-- [development build](https://docs.expo.dev/develop/development-builds/introduction/)
-- [Android emulator](https://docs.expo.dev/workflow/android-studio-emulator/)
-- [iOS simulator](https://docs.expo.dev/workflow/ios-simulator/)
-- [Expo Go](https://expo.dev/go), a limited sandbox for trying out app development with Expo
+* Add products to cart
+* Increase/decrease quantity
+* Remove products
+* Persistent cart storage with AsyncStorage
+* Cart total calculation
 
-You can start developing by editing the files inside the **app** directory. This project uses [file-based routing](https://docs.expo.dev/router/introduction).
+### 📦 Orders
 
-## Get a fresh project
+* Create orders
+* Order history
+* Order detail page
+* Order progress tracking
 
-When you're ready, run:
+### ⚡ User Experience
 
-```bash
-npm run reset-project
+* Animated skeleton loading
+* Lottie empty/error animations
+* Toast notifications
+* Smooth UI animations with Reanimated
+
+---
+
+## 🛠 Technologies
+
+* React Native
+* Expo
+* TypeScript
+* Expo Router
+* React Query (TanStack Query)
+* Axios
+* Zustand
+* AsyncStorage
+* React Native Reanimated
+* Lottie Animations
+* React Native Toast Message
+
+---
+
+## 🌐 API
+
+Products are fetched from:
+
+Fake Store API
+
+```
+https://fakestoreapi.com
 ```
 
-This command will move the starter code to the **app-example** directory and create a blank **app** directory where you can start developing.
+---
 
-### Other setup steps
+## 📂 Project Structure
 
-- To set up ESLint for linting, run `npx expo lint`, or follow our guide on ["Using ESLint and Prettier"](https://docs.expo.dev/guides/using-eslint/)
-- If you'd like to set up unit testing, follow our guide on ["Unit Testing with Jest"](https://docs.expo.dev/develop/unit-testing/)
-- Learn more about the TypeScript setup in this template in our guide on ["Using TypeScript"](https://docs.expo.dev/guides/typescript/)
+```
+src
+├── api
+│   └── products.ts
+│
+├── components
+│   ├── ProductCard
+│   ├── EmptyState
+│   └── Skeletons
+│
+├── hooks
+│   ├── useProducts.ts
+│   └── useProduct.ts
+│
+├── store
+│   └── cart-store.ts
+│
+├── types
+│   ├── product.ts
+│   └── order.ts
+│
+└── app
+    ├── index.tsx
+    ├── product/[id].tsx
+    └── orders
+```
 
-## Learn more
+---
 
-To learn more about developing your project with Expo, look at the following resources:
+## 🚀 Installation
 
-- [Expo documentation](https://docs.expo.dev/): Learn fundamentals, or go into advanced topics with our [guides](https://docs.expo.dev/guides).
-- [Learn Expo tutorial](https://docs.expo.dev/tutorial/introduction/): Follow a step-by-step tutorial where you'll create a project that runs on Android, iOS, and the web.
+Clone the repository:
 
-## Join the community
+```bash
+git clone https://github.com/username/ShopApp.git
+```
 
-Join our community of developers creating universal apps.
+Install dependencies:
 
-- [Expo on GitHub](https://github.com/expo/expo): View our open source platform and contribute.
-- [Discord community](https://chat.expo.dev): Chat with Expo users and ask questions.
+```bash
+npm install
+```
+
+Start the project:
+
+```bash
+npx expo start
+```
+
+Run on Android:
+
+```bash
+npx expo run:android
+```
+
+---
+
+## 📦 Build
+
+Android production build:
+
+```bash
+npx eas build -p android
+```
+
+---
+
+## 🎯 Future Improvements
+
+* User authentication
+* Profile page
+* Dark mode
+* Push notifications
+* Backend integration
+* Payment system
+
+---
+
+## 👨‍💻 Author
+
+**Günay**
+
+Frontend Developer
+
+Skills:
+
+* React
+* TypeScript
+* Next.js
+* React Native
+* Expo
+
+---
+
+⭐ If you like this project, feel free to star the repository.
