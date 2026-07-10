@@ -51,10 +51,11 @@ export default function ProductCard({
         pressed && styles.pressed,
       ]}
     >
-      <View>
+      <View style={{padding: 25}}>
         <Image
           source={{ uri: product.image }}
           style={styles.image}
+          resizeMode="contain"
         />
 
         <Pressable
@@ -129,7 +130,6 @@ const styles = StyleSheet.create({
     borderRadius: 22,
     marginBottom: 18,
     overflow: "hidden",
-
     shadowColor: "#000",
     shadowOpacity: 0.08,
     shadowRadius: 15,
