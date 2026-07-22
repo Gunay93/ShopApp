@@ -168,8 +168,8 @@ const styles = StyleSheet.create({
     borderRadius: 14,
     paddingHorizontal: 16,
     height: 48,
+    flexShrink: 0,
     marginBottom: 16,
-
     fontSize: 15,
   }
 });
