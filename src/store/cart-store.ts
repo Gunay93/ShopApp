@@ -17,7 +17,7 @@ export type FavoriteItem = {
         count: number;
     };
 };
-const CART_KEY = "cart-storage";
+const CART_KEY = "mobile-cart-storage";
 const FAVORITE_KEY = "mobile-favorite-storage";
 type CartState = {
     items: CartItem[];
