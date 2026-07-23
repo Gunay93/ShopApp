@@ -18,7 +18,7 @@ export type FavoriteItem = {
     };
 };
 const CART_KEY = "cart-storage";
-const FAVORITE_KEY = "favorite-storage";
+const FAVORITE_KEY = "mobile-favorite-storage";
 type CartState = {
     items: CartItem[];
     orders: Order[];
