@@ -10,11 +10,11 @@ export type FavoriteItem = {
     title: string;
     price: number;
     image: string;
-    category:string;
+    category: string;
 
-    rating:{
-        rate:number;
-        count:number;
+    rating: {
+        rate: number;
+        count: number;
     };
 };
 const CART_KEY = "cart-storage";
@@ -158,35 +158,42 @@ export const useCartStore = create<CartState>((set, get) => ({
     },
     toggleFavorite: async (item) => {
         const favorites = get().favorites;
-    
+
         const exists = favorites.some(
             (f) => f.id === item.id
         );
-    
+
         const updatedFavorites = exists
             ? favorites.filter(
                 (f) => f.id !== item.id
-              )
+            )
             : [...favorites, item];
-    
+
         set({
             favorites: updatedFavorites,
         });
-    
+
         await AsyncStorage.setItem(
             FAVORITE_KEY,
             JSON.stringify(updatedFavorites)
         );
     },
     hydrateFavorites: async () => {
-        const data = await AsyncStorage.getItem(
-            FAVORITE_KEY
-        );
-    
-        if (data) {
-            set({
-                favorites: JSON.parse(data),
-            });
+        const data = await AsyncStorage.getItem(FAVORITE_KEY);
+      
+        if (!data) return;
+      
+        const parsed = JSON.parse(data);
+      
+        if (Array.isArray(parsed)) {
+          set({ favorites: parsed });
+        } else if (
+          parsed?.state &&
+          Array.isArray(parsed.state.favorites)
+        ) {
+          set({ favorites: parsed.state.favorites });
+        } else {
+          set({ favorites: [] });
         }
-    },
+      },
 }));
